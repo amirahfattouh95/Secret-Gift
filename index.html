@@ -1502,7 +1502,19 @@
       $("participant-form-area").classList.add("hidden");
       $("reveal-result").classList.remove("hidden");
       $("ticket-name").textContent = p.name;
-      $("ticket-number").textContent = p.assignedNumber;
+      const target = typeof p.assignedNumber === "number"
+     ? participants.filter(x => Number(x.ownNumber) === Number(p.assignedNumber))
+     : [];
+   const tEl = $("ticket-number");
+   if (target.length === 1) {
+     tEl.textContent = target[0].name;
+     tEl.style.cssText = "height:auto;min-height:80px;border-radius:20px;padding:16px 24px;font-size:1.7rem;line-height:1.4;max-width:100%;word-break:break-word;";
+     tEl.previousElementSibling.textContent = "هتشتري الهدية لـ";
+   } else {
+     tEl.textContent = p.assignedNumber;
+     tEl.style.cssText = "";
+     tEl.previousElementSibling.textContent = "الرقم اللي هتشتري بيه الهدية هو";
+   }
       $("gift-box").classList.add("opened");
 
       if (settings.showOwnNumber) {
