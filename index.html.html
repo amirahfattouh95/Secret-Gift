@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>صندوق المفاجآت | قرعة الهدايا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #5b21b6;
+      --primary-light: #7c3aed;
+      --primary-dark: #3b0764;
+      --accent: #ec4899;
+      --accent-soft: #fdf2f8;
+      --gold: #d97706;
+      --gold-light: #fbbf24;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --bg: #f6f2ff;
+      --card: #ffffff;
+      --text: #1e1b2e;
+      --muted: #64748b;
+      --border: #e5dff5;
+      --shadow: 0 12px 35px -10px rgba(76, 29, 149, 0.16);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(124, 58, 237, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.12), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(8px);
+      color: var(--primary-dark);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover { background: #fff; border-color: var(--primary-light); transform: translateY(-1px); }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .hero-card {
+      max-width: 560px;
+      margin: 10px auto 20px;
+      text-align: center;
+      padding: 32px 24px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--gold-light));
+    }
+
+    .hero-title {
+      font-size: clamp(1.65rem, 4.5vw, 2.2rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 14px;
+    }
+
+    .note-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      max-width: 100%;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      background: #f3effc;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 22px;
+      text-align: right;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2d9f3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary-light), var(--accent));
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* Gift animation */
+    .gift-stage {
+      margin: 12px auto 18px;
+      width: 120px;
+      height: 120px;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .gift-box {
+      width: 96px;
+      height: 96px;
+      position: relative;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .gift-box.shaking {
+      animation: shake 0.55s ease-in-out;
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 12px;
+      left: -4px;
+      right: -4px;
+      height: 24px;
+      background: linear-gradient(135deg, var(--accent), #db2777);
+      border-radius: 8px;
+      z-index: 3;
+      box-shadow: 0 4px 10px rgba(219, 39, 119, 0.3);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+    .gift-lid::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 16px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #fde68a, var(--gold-light));
+    }
+    .gift-bow {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+    }
+    .gift-bow span {
+      width: 16px;
+      height: 14px;
+      border: 4px solid var(--gold-light);
+      border-radius: 50% 50% 10% 50%;
+      transform: rotate(-15deg);
+    }
+    .gift-bow span:last-child {
+      border-radius: 50% 50% 50% 10%;
+      transform: rotate(15deg);
+    }
+
+    .gift-body {
+      position: absolute;
+      top: 34px;
+      left: 4px;
+      right: 4px;
+      bottom: 6px;
+      background: linear-gradient(160deg, var(--primary-light), var(--primary-dark));
+      border-radius: 8px 8px 14px 14px;
+      box-shadow: 0 12px 22px rgba(76, 29, 149, 0.32);
+    }
+    .gift-body::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 16px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #fde68a, var(--gold-light));
+    }
+
+    .gift-box.opened .gift-lid {
+      transform: translateY(-48px) rotate(-18deg) scale(0.9);
+      opacity: 0;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-10deg) scale(1.06); }
+      40% { transform: rotate(10deg) scale(1.08); }
+      60% { transform: rotate(-8deg) scale(1.08); }
+      80% { transform: rotate(8deg) scale(1.05); }
+    }
+
+    /* Forms */
+    .field {
+      text-align: right;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--primary-dark);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 20px;
+      border-radius: 14px;
+      border: none;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-block { width: 100%; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      box-shadow: 0 10px 24px -6px rgba(124, 58, 237, 0.45);
+    }
+    .btn-primary:hover:not(:disabled) { box-shadow: 0 14px 28px -6px rgba(236, 72, 153, 0.45); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: #f3effc;
+      color: var(--primary-dark);
+      border: 1px solid #dfd5f7;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #e9e1fa; }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    /* Reveal Ticket */
+    .ticket {
+      margin-top: 18px;
+      padding: 26px 18px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #3b0764, #5b21b6 55%, #be185d);
+      color: #fff;
+      position: relative;
+      box-shadow: 0 18px 36px -10px rgba(91, 33, 182, 0.45);
+      animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 2px solid rgba(251, 191, 36, 0.65);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .ticket-label {
+      font-size: 0.92rem;
+      opacity: 0.92;
+      margin-bottom: 4px;
+    }
+
+    .ticket-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 12px;
+    }
+
+    .ticket-number-ring {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 128px;
+      height: 128px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #fffbeb, #fde68a 65%, #f59e0b);
+      color: #3b0764;
+      font-size: 3.4rem;
+      font-weight: 900;
+      box-shadow: 0 10px 30px rgba(251, 191, 36, 0.45), inset 0 0 0 6px rgba(255,255,255,0.65);
+      margin: 6px 0 14px;
+    }
+
+    .ticket-foot {
+      font-size: 0.88rem;
+      opacity: 0.92;
+      margin-top: 6px;
+    }
+
+    .own-num-chip {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.16);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Alerts & Badges */
+    .alert {
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      text-align: right;
+      border: 1px solid transparent;
+    }
+    .alert-info { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .alert-warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+    .alert-success { background: var(--success-bg); color: var(--success); border-color: #a7f3d0; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge-success { background: #d1fae5; color: #065f46; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-muted { background: #f1f5f9; color: #475569; }
+    .badge-purple { background: #ede9fe; color: #5b21b6; }
+
+    /* Admin Tabs & Grid */
+    .admin-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: #efeafd;
+      padding: 6px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(76, 29, 149, 0.12);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: #faf8ff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .row-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .inline-add {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 680px) {
+      .inline-add { grid-template-columns: 1fr 1fr; }
+      .inline-add .full-mobile { grid-column: 1 / -1; }
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid #f1edf9;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f5f1fc;
+      color: var(--primary-dark);
+      font-weight: 800;
+      white-space: nowrap;
+      font-size: 0.84rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fcfbff; }
+
+    /* Toggles */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1edf9;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-title { font-weight: 700; color: var(--text); font-size: 0.95rem; }
+    .toggle-desc { font-size: 0.82rem; color: var(--muted); }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute; content: "";
+      height: 20px; width: 20px; right: 3px; bottom: 3px;
+      background-color: #fff;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background: linear-gradient(135deg, var(--primary), var(--accent)); }
+    input:checked + .slider:before { transform: translateX(-22px); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 46, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+      position: relative;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #1e1b2e;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.28);
+      z-index: 500;
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* Loading Spinner */
+    .spinner {
+      width: 36px; height: 36px;
+      border: 4px solid #e5dff5;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 18px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; direction: ltr; display: inline-block; }
+
+    code.snippet {
+      display: block;
+      background: #1e1b2e;
+      color: #e9d5ff;
+      padding: 12px;
+      border-radius: 12px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      white-space: pre;
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 24px;
+    }
+
+    .conn-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      margin-left: 4px;
+    }
+    .conn-dot.ok { background: #10b981; }
+    .conn-dot.err { background: #ef4444; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="8" width="18" height="4" rx="1"></rect>
+            <path d="M12 8v13"></path>
+            <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
+            <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path>
+          </svg>
+        </div>
+        <span id="topbar-title">صندوق المفاجآت</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-switch-view" class="icon-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="btn-switch-label">لوحة المنظّم</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading View -->
+    <div id="loading-view" class="card hero-card">
+      <div class="spinner"></div>
+      <p style="font-weight:700;color:var(--primary-dark);">جاري الاتصال بقاعدة البيانات...</p>
+      <p class="hint">ثواني والقرعة تكون جاهزة قدامك</p>
+    </div>
+
+    <!-- Error View -->
+    <div id="error-view" class="card hero-card hidden">
+      <h2 style="color:var(--danger);margin-bottom:8px;">تعذّر الاتصال بـ Firebase</h2>
+      <div id="error-message" class="alert alert-danger" style="margin-bottom:14px;"></div>
+      <div id="error-extra"></div>
+      <button type="button" class="btn btn-primary btn-block" onclick="location.reload()">إعادة المحاولة</button>
+    </div>
+
+    <!-- Participant View -->
+    <main id="participant-view" class="hidden">
+      <div class="card hero-card">
+        <h1 class="hero-title" id="event-title">صندوق المفاجآت</h1>
+        <p class="hero-subtitle" id="event-subtitle">اختار اسمك واكشف رقم الهدية العشوائي — ومحدش هيطلعله رقمه أبدًا!</p>
+
+        <div id="event-instructions-wrap" class="hidden">
+          <div class="note-pill" id="event-instructions"></div>
+        </div>
+
+        <div id="progress-container" class="progress-wrap hidden">
+          <div class="progress-meta">
+            <span id="progress-text">تم الكشف عن 0 من 0</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+
+        <div class="gift-stage">
+          <div class="gift-box" id="gift-box">
+            <div class="gift-lid">
+              <div class="gift-bow"><span></span><span></span></div>
+            </div>
+            <div class="gift-body"></div>
+          </div>
+        </div>
+
+        <div id="draw-not-ready-box" class="alert alert-warn hidden">
+          <strong>القرعة لسه ما اتعملتش!</strong><br />
+          استنى المنظّم يضيف الأسماء ويبدأ التوزيع، وبعدها حدّث الصفحة أو افتح اللينك تاني.
+        </div>
+
+        <div id="participant-form-area">
+          <div id="search-wrap" class="field hidden">
+            <label for="participant-search">ابحث عن اسمك بسرعة</label>
+            <input id="participant-search" class="input" type="text" placeholder="اكتب أول حروف من اسمك..." autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="participant-select">اختار اسمك</label>
+            <select id="participant-select" class="select">
+              <option value="">— اختار اسمك من القائمة —</option>
+            </select>
+          </div>
+
+          <div id="code-wrap" class="field hidden">
+            <label for="participant-code">الكود السري</label>
+            <input id="participant-code" class="input" type="text" inputmode="text" placeholder="اكتب الكود اللي وصلك من المنظّم" autocomplete="off" />
+          </div>
+
+          <div id="participant-inline-alert" class="alert hidden"></div>
+
+          <button id="btn-reveal" type="button" class="btn btn-primary btn-block">
+            اكشف رقم هديتي
+          </button>
+          <p class="hint" style="margin-top:10px;">الرقم بيتحفظ لك تلقائيًا، ولو فتحت اللينك تاني هيظهرلك نفس الرقم.</p>
+        </div>
+
+        <div id="reveal-result" class="hidden">
+          <div class="ticket">
+            <div class="ticket-label">مبروك يا</div>
+            <div class="ticket-name" id="ticket-name"></div>
+            <div class="ticket-label">الرقم اللي هتشتري بيه الهدية هو</div>
+            <div class="ticket-number-ring" id="ticket-number">—</div>
+            <div class="ticket-foot" id="ticket-foot">احتفظ بالرقم ده معاك وخلي المفاجأة سر لحد يوم التبادل!</div>
+            <div id="ticket-own-wrap" class="hidden">
+              <span class="own-num-chip" id="ticket-own-text"></span>
+            </div>
+          </div>
+
+          <button id="btn-back-select" type="button" class="btn btn-secondary btn-block" style="margin-top:14px;">
+            العودة لقائمة الأسماء
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Admin Panel View -->
+    <section id="admin-view" class="hidden">
+      <div class="card">
+        <div class="admin-header">
+          <div>
+            <h2 style="font-size:1.35rem;color:var(--primary-dark);">لوحة المنظّم (الأدمن)</h2>
+            <p class="hint" style="margin-top:2px;">
+              <span class="conn-dot ok" id="conn-dot"></span>
+              متصل بالمشروع: <span class="mono">secret-gift-cb1f5</span>
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-admin-back" class="btn btn-secondary btn-sm" type="button">معاينة صفحة المشاركين</button>
+            <button id="btn-admin-logout" class="btn btn-danger btn-sm" type="button">تسجيل خروج</button>
+          </div>
+        </div>
+
+        <div id="admin-warn-banner" class="alert alert-warn hidden"></div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="draw" type="button">القرعة والمتابعة</button>
+          <button class="tab-btn" data-tab="participants" type="button">المشاركون (<span id="tab-count">0</span>)</button>
+          <button class="tab-btn" data-tab="settings" type="button">الإعدادات</button>
+        </div>
+
+        <!-- Tab 1: Draw & Tracking -->
+        <div id="tab-draw">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">إجمالي المشاركين</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="stat-revealed" style="color:var(--success);">0</div>
+              <div class="stat-label">تم الكشف</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="stat-pending" style="color:var(--gold);">0</div>
+              <div class="stat-label">لم يكشف بعد</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="stat-status" style="font-size:1.15rem;padding-top:6px;">—</div>
+              <div class="stat-label">حالة القرعة</div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <button id="btn-run-draw" type="button" class="btn btn-primary">إجراء / إعادة توزيع القرعة</button>
+            <button id="btn-copy-wa" type="button" class="btn btn-success btn-sm">نسخ رسالة الواتساب</button>
+            <button id="btn-copy-codes" type="button" class="btn btn-secondary btn-sm">نسخ قائمة الأكواد</button>
+            <button id="btn-export-csv" type="button" class="btn btn-secondary btn-sm">تصدير CSV (Excel)</button>
+            <button id="btn-toggle-secret" type="button" class="btn btn-secondary btn-sm">إظهار الجدول السري</button>
+          </div>
+
+          <div class="alert alert-info" style="font-size:0.86rem;">
+            <strong>نظام التوزيع الذكي:</strong> بيتعمل خلط مسبق (Derangement) بحيث كل مشارك ياخد رقم عشوائي واحد مختلف عن رقمه الشخصي ومن غير أي تكرار أو عجز عند آخر شخص.
+          </div>
+
+          <div class="field" style="max-width:320px;">
+            <input id="track-search" class="input" type="text" placeholder="بحث في المتابعة..." />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>رقمه</th>
+                  <th class="secret-col hidden">الرقم المسحوب</th>
+                  <th class="secret-col hidden">الكود السري</th>
+                  <th>الحالة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="tracking-tbody">
+                <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">لا يوجد مشاركون بعد</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint" style="margin-top:8px;">الجدول السري (الرقم المسحوب + الكود) مخفي افتراضيًا عشان ما تبوّظيش المفاجأة على نفسكِ.</p>
+        </div>
+
+        <!-- Tab 2: Participants -->
+        <div id="tab-participants" class="hidden">
+          <form id="add-participant-form" class="card" style="background:#faf8ff;box-shadow:none;padding:16px;margin-bottom:16px;">
+            <h3 style="font-size:1rem;margin-bottom:10px;color:var(--primary-dark);">إضافة مشارك جديد</h3>
+            <div class="inline-add">
+              <div class="field full-mobile" style="margin-bottom:0;">
+                <label for="new-name">الاسم</label>
+                <input id="new-name" class="input" type="text" placeholder="مثال: سارة أحمد" required />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="new-num">رقمه (اختياري)</label>
+                <input id="new-num" class="input" type="number" min="1" placeholder="تلقائي" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="new-code">كود سري (اختياري)</label>
+                <input id="new-code" class="input" type="text" placeholder="تلقائي" />
+              </div>
+              <button type="submit" class="btn btn-primary full-mobile">إضافة</button>
+            </div>
+          </form>
+
+          <div class="toolbar">
+            <button id="btn-toggle-bulk" type="button" class="btn btn-secondary btn-sm">استيراد جماعي من Excel</button>
+            <button id="btn-auto-number" type="button" class="btn btn-secondary btn-sm">ترقيم تلقائي (1..N)</button>
+            <button id="btn-gen-codes" type="button" class="btn btn-secondary btn-sm">توليد أكواد سرية للكل</button>
+            <button id="btn-clear-all" type="button" class="btn btn-danger btn-sm">مسح الكل</button>
+          </div>
+
+          <div id="bulk-import-box" class="card hidden" style="background:#faf8ff;box-shadow:none;padding:16px;margin-bottom:16px;">
+            <h3 style="font-size:0.98rem;margin-bottom:6px;color:var(--primary-dark);">الصقي الأسماء من Excel أو قائمة سطر بسطر</h3>
+            <p class="hint" style="margin-bottom:8px;">
+              تقدري تلصقي <strong>الأسماء فقط</strong> (كل اسم في سطر)، أو أعمدة من Excel بالترتيب: <span class="mono">الاسم &nbsp; الرقم &nbsp; الكود</span>
+            </p>
+            <textarea id="bulk-textarea" class="textarea" placeholder="أحمد محمد&#10;منى علي, 2, 4821&#10;كريم حسن	3	9104"></textarea>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button id="btn-do-import" type="button" class="btn btn-primary btn-sm">استيراد وإضافة</button>
+              <button id="btn-cancel-import" type="button" class="btn btn-secondary btn-sm">إلغاء</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>الاسم</th>
+                  <th>رقمه</th>
+                  <th>الكود السري</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="participants-tbody">
+                <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">ابدئي بإضافة أسماء المشاركين</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 3: Settings -->
+        <div id="tab-settings" class="hidden">
+          <form id="settings-form">
+            <div class="row-grid">
+              <div class="field">
+                <label for="set-title">اسم الفعالية</label>
+                <input id="set-title" class="input" type="text" required />
+              </div>
+              <div class="field">
+                <label for="set-instructions">ملحوظة / ميزانية الهدية (اختياري)</label>
+                <input id="set-instructions" class="input" type="text" placeholder="مثال: قيمة الهدية من 150 إلى 250 جنيه" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="set-subtitle">الوصف أسفل العنوان</label>
+              <input id="set-subtitle" class="input" type="text" />
+            </div>
+
+            <div class="card" style="background:#faf8ff;box-shadow:none;padding:10px 16px;margin:16px 0;">
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-title">تفعيل الكود السري لكل مشارك</div>
+                  <div class="toggle-desc">يمنع أي شخص إنه يختار اسم غيره ويشوف رقمه</div>
+                </div>
+                <label class="switch"><input id="set-require-code" type="checkbox" /><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-title">إظهار عداد التقدم للمشاركين</div>
+                  <div class="toggle-desc">يعرض كام واحد كشف رقمه من إجمالي المشاركين</div>
+                </div>
+                <label class="switch"><input id="set-show-progress" type="checkbox" /><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-title">عرض رقم الشخص نفسه في بطاقة النتيجة</div>
+                  <div class="toggle-desc">خليها مقفولة لو عايزة الأرقام تفضل سرية تمامًا</div>
+                </div>
+                <label class="switch"><input id="set-show-own" type="checkbox" /><span class="slider"></span></label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+          </form>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:24px 0;" />
+
+          <form id="change-pw-form" style="max-width:420px;">
+            <h3 style="font-size:1.02rem;margin-bottom:10px;color:var(--primary-dark);">تغيير كلمة مرور الأدمن</h3>
+            <div class="field">
+              <label for="pw-new">كلمة المرور الجديدة</label>
+              <input id="pw-new" class="input" type="password" minlength="4" placeholder="4 أحرف أو أرقام على الأقل" required />
+            </div>
+            <div class="field">
+              <label for="pw-new-confirm">تأكيد كلمة المرور</label>
+              <input id="pw-new-confirm" class="input" type="password" minlength="4" placeholder="أعيدي كتابتها" required />
+            </div>
+            <button type="submit" class="btn btn-secondary">تحديث كلمة المرور</button>
+          </form>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:24px 0;" />
+
+          <div>
+            <h3 style="font-size:1rem;margin-bottom:8px;color:var(--primary-dark);">نسخة احتياطية سريعة</h3>
+            <button id="btn-backup-json" type="button" class="btn btn-secondary btn-sm">تحميل نسخة JSON للبيانات</button>
+            <p class="hint" style="margin-top:8px;">ملاحظة أمان: كلمات المرور مشفرة بـ SHA-256، والتطبيق مصمم لقرعة ودية بين الأصدقاء/الزملاء عبر Anonymous Auth.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span id="footer-text">صندوق المفاجآت • تبادل هدايا عشوائي</span>
+    </footer>
+  </div>
+
+  <!-- Admin Auth Modal -->
+  <div id="admin-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="admin-modal-title" style="font-size:1.25rem;color:var(--primary-dark);margin-bottom:6px;">دخول لوحة المنظّم</h3>
+      <p id="admin-modal-desc" class="hint" style="margin-bottom:14px;font-size:0.88rem;"></p>
+
+      <form id="admin-auth-form">
+        <div class="field">
+          <label for="admin-pw-input">كلمة المرور</label>
+          <input id="admin-pw-input" class="input" type="password" required autocomplete="current-password" />
+        </div>
+        <div id="admin-pw-confirm-wrap" class="field hidden">
+          <label for="admin-pw-confirm">تأكيد كلمة المرور</label>
+          <input id="admin-pw-confirm" class="input" type="password" autocomplete="new-password" />
+        </div>
+        <div id="admin-modal-error" class="alert alert-danger hidden" style="padding:9px 12px;font-size:0.85rem;"></div>
+        <div style="display:flex;gap:8px;">
+          <button id="admin-modal-submit" type="submit" class="btn btn-primary" style="flex:1;">دخول</button>
+          <button id="admin-modal-close" type="button" class="btn btn-secondary">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Participant Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="font-size:1.15rem;color:var(--primary-dark);margin-bottom:12px;">تعديل بيانات المشارك</h3>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id" />
+        <div class="field">
+          <label for="edit-name">الاسم</label>
+          <input id="edit-name" class="input" type="text" required />
+        </div>
+        <div class="field">
+          <label for="edit-num">رقمه الشخصي</label>
+          <input id="edit-num" class="input" type="number" min="1" required />
+        </div>
+        <div class="field">
+          <label for="edit-code">الكود السري</label>
+          <input id="edit-code" class="input" type="text" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">حفظ التعديل</button>
+          <button id="edit-modal-close" type="button" class="btn btn-secondary">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================================
+    // إعدادات مشروع Firebase الخاصة بكِ (secret-gift-cb1f5)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBxjorH_EOipgwO1ibayZHyGyPMCU1HiME",
+      authDomain: "secret-gift-cb1f5.firebaseapp.com",
+      projectId: "secret-gift-cb1f5",
+      storageBucket: "secret-gift-cb1f5.firebasestorage.app",
+      messagingSenderId: "484324013276",
+      appId: "1:484324013276:web:c22f2904c13d3a07dfb019",
+      measurementId: "G-KZJHM69TY4"
+    };
+
+    const SETTINGS_COL = "gift_settings";
+    const SETTINGS_DOC = "main";
+    const PARTICIPANTS_COL = "gift_participants";
+
+    const DEFAULT_SETTINGS = {
+      title: "صندوق المفاجآت",
+      subtitle: "اختار اسمك واكشف رقم الهدية العشوائي — ومحدش هيطلعله رقمه أبدًا!",
+      instructions: "",
+      requireCode: false,
+      showProgress: true,
+      showOwnNumber: false,
+      drawActive: false,
+      drawDate: null,
+      adminPasswordHash: null
+    };
+
+    // App State
+    let app, auth, db;
+    let settings = { ...DEFAULT_SETTINGS };
+    let settingsLoaded = false;
+    let participants = [];
+    let isAdminUnlocked = sessionStorage.getItem("sg_admin_ok") === "1";
+    let showSecretCols = false;
+    let isRevealing = false;
+    let currentView = "participant"; // "participant" | "admin"
+    let activeTab = "draw";
+    let currentParticipantId = "";
+    let unsubSettings = null;
+    let unsubParticipants = null;
+
+    // DOM Helpers
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeName(s) {
+      return String(s ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    // SHA-256 with Web Crypto + safe pure-JS fallback
+    async function sha256Hex(input) {
+      const text = "secret-gift-v1:" + String(input);
+      if (window.crypto && window.crypto.subtle) {
+        const data = new TextEncoder().encode(text);
+        const hash = await window.crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      // Minimal JS fallback (SHA-256)
+      function rr(n, x) { return (x >>> n) | (x << (32 - n)); }
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const bytes = Array.from(new TextEncoder().encode(text));
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while ((bytes.length % 64) !== 56) bytes.push(0);
+      for (let i = 7; i >= 0; i--) bytes.push((i < 4 ? (bitLen >>> (i * 8)) : Math.floor(bitLen / Math.pow(2, i * 8))) & 0xff);
+      for (let i = 0; i < bytes.length; i += 64) {
+        const w = new Array(64);
+        for (let t = 0; t < 16; t++) {
+          w[t] = (bytes[i + t*4] << 24) | (bytes[i + t*4 + 1] << 16) | (bytes[i + t*4 + 2] << 8) | bytes[i + t*4 + 3];
+        }
+        for (let t = 16; t < 64; t++) {
+          const s0 = rr(7, w[t-15]) ^ rr(18, w[t-15]) ^ (w[t-15] >>> 3);
+          const s1 = rr(17, w[t-2]) ^ rr(19, w[t-2]) ^ (w[t-2] >>> 10);
+          w[t] = (w[t-16] + s0 + w[t-7] + s1) | 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rr(6,e) ^ rr(11,e) ^ rr(25,e);
+          const ch = (e & f) ^ (~e & g);
+          const T1 = (h + S1 + ch + K[t] + w[t]) | 0;
+          const S0 = rr(2,a) ^ rr(13,a) ^ rr(22,a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const T2 = (S0 + maj) | 0;
+          h=g; g=f; f=e; e=(d+T1)|0; d=c; c=b; b=a; a=(T1+T2)|0;
+        }
+        H = [(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+      }
+      return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+    }
+
+    // Fisher-Yates shuffle + guaranteed Derangement
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function computeDerangement(numbers) {
+      const n = numbers.length;
+      if (n < 2) throw new Error("يجب وجود مشاركين اثنين على الأقل.");
+      // Try random shuffles first
+      for (let attempt = 0; attempt < 250; attempt++) {
+        const pool = shuffleArray(numbers);
+        let ok = true;
+        for (let i = 0; i < n; i++) {
+          if (pool[i] === numbers[i]) { ok = false; break; }
+        }
+        if (ok) return pool;
+      }
+      // Guaranteed fallback: random single-cycle shift
+      const perm = shuffleArray(numbers.map((_, i) => i));
+      const res = new Array(n);
+      for (let k = 0; k < n; k++) {
+        res[perm[k]] = numbers[perm[(k + 1) % n]];
+      }
+      return res;
+    }
+
+    // Generate unique 4-digit secret codes
+    function generateUniqueCode(existingSet) {
+      let code;
+      let tries = 0;
+      do {
+        code = String(1000 + Math.floor(Math.random() * 9000));
+        tries++;
+      } while (existingSet.has(code) && tries < 5000);
+      existingSet.add(code);
+      return code;
+    }
+
+    function nextAvailableNumber(existingNums) {
+      let n = 1;
+      while (existingNums.has(n)) n++;
+      existingNums.add(n);
+      return n;
+    }
+
+    // Confetti Effect (pure Canvas)
+    function launchConfetti() {
+      const canvas = $("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#7c3aed", "#ec4899", "#fbbf24", "#10b981", "#f472b6", "#60a5fa", "#fde68a"];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+        y: canvas.height * 0.42,
+        vx: (Math.random() - 0.5) * 12,
+        vy: -Math.random() * 14 - 4,
+        size: Math.random() * 8 + 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12,
+        alpha: 1
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = 0;
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.34;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          if (frame > 75) p.alpha = Math.max(0, p.alpha - 0.025);
+          if (p.alpha > 0 && p.y < canvas.height + 40) {
+            alive++;
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+        }
+        frame++;
+        if (alive > 0 && frame < 180) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+
+    // Friendly Firebase Error Handler
+    function showConnectionError(err) {
+      $("loading-view").classList.add("hidden");
+      $("participant-view").classList.add("hidden");
+      $("admin-view").classList.add("hidden");
+      $("error-view").classList.remove("hidden");
+
+      const code = err?.code || "";
+      const hostname = window.location.hostname || "الدومين بتاعك";
+      let msg = "";
+      let extra = "";
+
+      if (window.location.protocol === "file:") {
+        msg = "الملف مفتوح مباشرة من الجهاز (file://). Firebase محتاج يتفتح من رابط ويب (https://) زي Netlify Drop أو Firebase Hosting.";
+      } else if (code === "auth/operation-not-allowed") {
+        msg = "الدخول المجهول (Anonymous) لسه غير مفعّل في مشروع Firebase.";
+        extra = `<div class="alert alert-info">افتحي <strong>Firebase Console</strong> ← مشروع <strong>Secret Gift</strong> ← <strong>Security</strong> ← <strong>Authentication</strong> ← تبويب <strong>Sign-in method</strong> ← فعّلي <strong>Anonymous</strong> ثم <strong>Save</strong>.</div>`;
+      } else if (code === "auth/unauthorized-domain") {
+        msg = `الرابط الحالي غير مضاف في النطاقات المسموح بها (Authorized domains):`;
+        extra = `<div class="alert alert-info">روحي لـ <strong>Authentication ← Settings ← Authorized domains ← Add domain</strong> وأضيفي السطر ده بالظبط:<code class="snippet">${escapeHtml(hostname)}</code></div>`;
+      } else if (code === "permission-denied" || code.includes("permission-denied")) {
+        msg = "قواعد الأمان في Firestore (Rules) مانعة القراءة أو الكتابة.";
+        extra = `<div class="alert alert-info">ادخلي على <strong>Databases & Storage ← Firestore Database ← Rules</strong>، الصقي الكود ده واضغطي <strong>Publish</strong>:<code class="snippet">rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{document=**} {\n      allow read, write: if request.auth != null;\n    }\n  }\n}</code></div>`;
+      } else if (code === "not-found" || code === "failed-precondition") {
+        msg = "قاعدة بيانات Firestore لسه مش متنشأة أو غير جاهزة.";
+        extra = `<div class="alert alert-info">ادخلي على <strong>Databases & Storage ← Firestore Database ← Create database</strong> واضغطي Create.</div>`;
+      } else if (code === "auth/invalid-api-key" || code === "auth/api-key-not-valid") {
+        msg = "مفتاح Firebase (apiKey) غير صحيح أو تم تقييده.";
+      } else {
+        msg = `حصل خطأ في الاتصال: ${escapeHtml(err?.message || code || "خطأ غير معروف")}`;
+      }
+
+      $("error-message").innerHTML = msg;
+      $("error-extra").innerHTML = extra;
+    }
+
+    // Batch helper (splits at 400 ops safely)
+    async function commitBatches(operations) {
+      const CHUNK = 400;
+      for (let i = 0; i < operations.length; i += CHUNK) {
+        const batch = writeBatch(db);
+        const slice = operations.slice(i, i + CHUNK);
+        for (const op of slice) {
+          if (op.type === "set") batch.set(op.ref, op.data, op.opts || {});
+          else if (op.type === "update") batch.update(op.ref, op.data);
+          else if (op.type === "delete") batch.delete(op.ref);
+        }
+        await batch.commit();
+      }
+    }
+
+    // Rendering: Participant View
+    function renderEventMeta() {
+      const title = settings.title || DEFAULT_SETTINGS.title;
+      document.title = `${title} | قرعة الهدايا`;
+      $("topbar-title").textContent = title;
+      $("event-title").textContent = title;
+      $("event-subtitle").textContent = settings.subtitle || DEFAULT_SETTINGS.subtitle;
+      $("footer-text").textContent = `${title} • تبادل هدايا عشوائي`;
+
+      if (settings.instructions && settings.instructions.trim()) {
+        $("event-instructions").textContent = settings.instructions.trim();
+        $("event-instructions-wrap").classList.remove("hidden");
+      } else {
+        $("event-instructions-wrap").classList.add("hidden");
+      }
+
+      if (settings.showProgress && participants.length > 0 && settings.drawActive) {
+        const revealedCount = participants.filter(p => p.revealed).length;
+        const pct = Math.round((revealedCount / participants.length) * 100);
+        $("progress-text").textContent = `تم الكشف عن ${revealedCount} من ${participants.length}`;
+        $("progress-pct").textContent = `${pct}%`;
+        $("progress-fill").style.width = `${pct}%`;
+        $("progress-container").classList.remove("hidden");
+      } else {
+        $("progress-container").classList.add("hidden");
+      }
+
+      if (settings.requireCode) {
+        $("code-wrap").classList.remove("hidden");
+      } else {
+        $("code-wrap").classList.add("hidden");
+      }
+
+      // Search box appears if > 8 participants
+      if (participants.length > 8) {
+        $("search-wrap").classList.remove("hidden");
+      } else {
+        $("search-wrap").classList.add("hidden");
+      }
+
+      const drawReady = settings.drawActive && participants.length >= 2 && participants.every(p => typeof p.assignedNumber === "number");
+      if (!drawReady) {
+        $("draw-not-ready-box").classList.remove("hidden");
+        $("btn-reveal").disabled = true;
+      } else {
+        $("draw-not-ready-box").classList.add("hidden");
+        $("btn-reveal").disabled = false;
+      }
+    }
+
+    function renderParticipantSelect() {
+      const sel = $("participant-select");
+      const prev = sel.value || currentParticipantId;
+      const q = normalizeName($("participant-search").value);
+      const sorted = [...participants].sort((a, b) => a.name.localeCompare(b.name, "ar"));
+      const filtered = q ? sorted.filter(p => normalizeName(p.name).includes(q)) : sorted;
+
+      sel.innerHTML = `<option value="">— اختار اسمك من القائمة —</option>`;
+      for (const p of filtered) {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.revealed ? `${p.name} (تم الفتح)` : p.name;
+        sel.appendChild(opt);
+      }
+      if (prev && filtered.some(p => p.id === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function showParticipantInlineAlert(type, msg) {
+      const el = $("participant-inline-alert");
+      el.className = `alert alert-${type}`;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+    function hideParticipantInlineAlert() {
+      $("participant-inline-alert").classList.add("hidden");
+    }
+
+    function showRevealTicket(p, isFirstReveal) {
+      currentParticipantId = p.id;
+      $("participant-form-area").classList.add("hidden");
+      $("reveal-result").classList.remove("hidden");
+      $("ticket-name").textContent = p.name;
+      $("ticket-number").textContent = p.assignedNumber;
+      $("gift-box").classList.add("opened");
+
+      if (settings.showOwnNumber) {
+        $("ticket-own-text").textContent = `للتذكير: رقمك الشخصي هو ${p.ownNumber}`;
+        $("ticket-own-wrap").classList.remove("hidden");
+      } else {
+        $("ticket-own-wrap").classList.add("hidden");
+      }
+
+      $("ticket-foot").textContent = isFirstReveal
+        ? "مبروك! احتفظ بالرقم ده معاك وخلي المفاجأة سر لحد يوم التبادل."
+        : "تم فتح الرقم ده مسبقًا — نفس الرقم الثابت بتاعك لم يتغير.";
+
+      if (isFirstReveal) {
+        launchConfetti();
+      }
+    }
+
+    // Handle Reveal Click
+    async function onRevealClick() {
+      if (isRevealing) return;
+      hideParticipantInlineAlert();
+
+      const id = $("participant-select").value;
+      if (!id) {
+        showParticipantInlineAlert("warn", "من فضلك اختار اسمك الأول.");
+        return;
+      }
+      const p = participants.find(x => x.id === id);
+      if (!p) {
+        showParticipantInlineAlert("danger", "الاسم غير موجود حاليًا. حدّث الصفحة وحاول تاني.");
+        return;
+      }
+      if (!settings.drawActive || typeof p.assignedNumber !== "number") {
+        showParticipantInlineAlert("warn", "القرعة لسه ما بدأتـش. استنى المنظّم يبدأها.");
+        return;
+      }
+      if (settings.requireCode) {
+        const entered = $("participant-code").value.trim();
+        const expected = String(p.secretCode || "").trim();
+        if (!entered) {
+          showParticipantInlineAlert("warn", "من فضلك اكتب الكود السري الخاص بيك.");
+          return;
+        }
+        if (entered.toLowerCase() !== expected.toLowerCase()) {
+          showParticipantInlineAlert("danger", "الكود السري غير صحيح. راجع الكود مع المنظّم.");
+          return;
+        }
+      }
+
+      const firstTime = !p.revealed;
+      isRevealing = true;
+      $("btn-reveal").disabled = true;
+      $("btn-reveal").textContent = "جاري فتح الصندوق...";
+      $("gift-box").classList.remove("opened");
+      $("gift-box").classList.add("shaking");
+
+      try {
+        if (firstTime) {
+          await updateDoc(doc(db, PARTICIPANTS_COL, p.id), {
+            revealed: true,
+            revealedAt: new Date().toISOString()
+          });
+        }
+        await new Promise(r => setTimeout(r, 550));
+        $("gift-box").classList.remove("shaking");
+        showRevealTicket(p, firstTime);
+      } catch (err) {
+        $("gift-box").classList.remove("shaking");
+        console.error(err);
+        showParticipantInlineAlert("danger", "تعذّر حفظ حالة الفتح. تأكد من الإنترنت وحاول تاني.");
+      } finally {
+        isRevealing = false;
+        $("btn-reveal").disabled = false;
+        $("btn-reveal").textContent = "اكشف رقم هديتي";
+      }
+    }
+
+    // Rendering: Admin View
+    function renderAdminAll() {
+      if (!isAdminUnlocked) return;
+      const total = participants.length;
+      const revealed = participants.filter(p => p.revealed).length;
+      const pending = total - revealed;
+      const allAssigned = total >= 2 && participants.every(p => typeof p.assignedNumber === "number");
+      const drawOk = settings.drawActive && allAssigned;
+
+      $("tab-count").textContent = String(total);
+      $("stat-total").textContent = String(total);
+      $("stat-revealed").textContent = String(revealed);
+      $("stat-pending").textContent = String(pending);
+      $("stat-status").textContent = drawOk ? "نشطة ✓" : "غير جاهزة";
+      $("stat-status").style.color = drawOk ? "var(--success)" : "var(--gold)";
+
+      // Check integrity warnings
+      const warnEl = $("admin-warn-banner");
+      const numCounts = new Map();
+      participants.forEach(p => numCounts.set(p.ownNumber, (numCounts.get(p.ownNumber) || 0) + 1));
+      const dupNums = [...numCounts.entries()].filter(([, c]) => c > 1).map(([n]) => n);
+
+      if (dupNums.length > 0) {
+        warnEl.innerHTML = `تنبيه: في أرقام شخصية مكررة (${dupNums.join("، ")}). اضغطي <strong>ترقيم تلقائي</strong> في تبويب المشاركون قبل إجراء القرعة.`;
+        warnEl.classList.remove("hidden");
+      } else if (settings.drawActive && !allAssigned) {
+        warnEl.innerHTML = `تم تعديل القائمة بعد القرعة. اضغطي <strong>إجراء / إعادة توزيع القرعة</strong> عشان كل مشارك ياخد رقمه.`;
+        warnEl.classList.remove("hidden");
+      } else if (settings.requireCode && participants.some(p => !String(p.secretCode || "").trim())) {
+        warnEl.innerHTML = `الكود السري مفعّل لكن في مشاركين بدون كود! اضغطي <strong>توليد أكواد سرية للكل</strong> في تبويب المشاركون.`;
+        warnEl.classList.remove("hidden");
+      } else {
+        warnEl.classList.add("hidden");
+      }
+
+      // Secret column visibility
+      document.querySelectorAll(".secret-col").forEach(el => {
+        el.classList.toggle("hidden", !showSecretCols);
+      });
+      $("btn-toggle-secret").textContent = showSecretCols ? "إخفاء الجدول السري" : "إظهار الجدول السري";
+
+      renderTrackingTable();
+      renderParticipantsTable();
+      syncSettingsForm();
+    }
+
+    function renderTrackingTable() {
+      const tbody = $("tracking-tbody");
+      const q = normalizeName($("track-search").value);
+      const sorted = [...participants].sort((a, b) => (a.ownNumber || 0) - (b.ownNumber || 0));
+      const filtered = q ? sorted.filter(p => normalizeName(p.name).includes(q)) : sorted;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">${participants.length ? "لا توجد نتائج مطابقة" : "لا يوجد مشاركون بعد — أضيفي الأسماء من تبويب المشاركون"}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const statusHtml = p.revealed
+          ? `<span class="badge badge-success">تم الكشف</span>`
+          : (typeof p.assignedNumber === "number" && settings.drawActive
+            ? `<span class="badge badge-warn">منتظر</span>`
+            : `<span class="badge badge-muted">بانتظار القرعة</span>`);
+        const assignedStr = typeof p.assignedNumber === "number" ? `<strong style="color:var(--primary);">${p.assignedNumber}</strong>` : "—";
+        const codeStr = p.secretCode ? `<span class="mono">${escapeHtml(p.secretCode)}</span>` : "—";
+        const resetBtn = p.revealed
+          ? `<button class="btn btn-secondary btn-sm" data-reset-id="${escapeHtml(p.id)}" type="button">إعادة فتح</button>`
+          : `<span style="color:var(--muted);font-size:0.82rem;">—</span>`;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(p.name)}</strong></td>
+            <td><span class="badge badge-purple">${p.ownNumber}</span></td>
+            <td class="secret-col ${showSecretCols ? "" : "hidden"}">${assignedStr}</td>
+            <td class="secret-col ${showSecretCols ? "" : "hidden"}">${codeStr}</td>
+            <td>${statusHtml}</td>
+            <td>${resetBtn}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("[data-reset-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-reset-id");
+          const p = participants.find(x => x.id === id);
+          if (!p) return;
+          if (!confirm(`إعادة تعيين حالة الكشف لـ "${p.name}"؟ (الرقم المسحوب لن يتغير)`)) return;
+          try {
+            await updateDoc(doc(db, PARTICIPANTS_COL, id), { revealed: false, revealedAt: null });
+            toast("تمت إعادة الحالة لـ منتظر");
+          } catch (e) {
+            toast("حصل خطأ أثناء التحديث");
+          }
+        });
+      });
+    }
+
+    function renderParticipantsTable() {
+      const tbody = $("participants-tbody");
+      const sorted = [...participants].sort((a, b) => (a.ownNumber || 0) - (b.ownNumber || 0));
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">ابدئي بإضافة أسماء المشاركين</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map((p, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${escapeHtml(p.name)}</strong></td>
+          <td><span class="badge badge-purple">${p.ownNumber}</span></td>
+          <td>${p.secretCode ? `<span class="mono">${escapeHtml(p.secretCode)}</span>` : `<span style="color:var(--muted);">—</span>`}</td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-secondary btn-sm" data-edit-id="${escapeHtml(p.id)}" type="button">تعديل</button>
+              <button class="btn btn-danger btn-sm" data-del-id="${escapeHtml(p.id)}" type="button">حذف</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("[data-edit-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = participants.find(x => x.id === btn.getAttribute("data-edit-id"));
+          if (!p) return;
+          $("edit-id").value = p.id;
+          $("edit-name").value = p.name;
+          $("edit-num").value = p.ownNumber;
+          $("edit-code").value = p.secretCode || "";
+          $("edit-modal").classList.remove("hidden");
+        });
+      });
+
+      tbody.querySelectorAll("[data-del-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-del-id");
+          const p = participants.find(x => x.id === id);
+          if (!p) return;
+          const warn = settings.drawActive
+            ? `\nتنبيه: حذف مشارك بعد القرعة سيلغي التوزيعة الحالية وتحتاجي تعيدي إجراء القرعة.`
+            : "";
+          if (!confirm(`حذف "${p.name}"؟${warn}`)) return;
+          try {
+            const ops = [{ type: "delete", ref: doc(db, PARTICIPANTS_COL, id) }];
+            if (settings.drawActive) {
+              ops.push({ type: "set", ref: doc(db, SETTINGS_COL, SETTINGS_DOC), data: { drawActive: false }, opts: { merge: true } });
+              participants.filter(x => x.id !== id).forEach(x => {
+                ops.push({ type: "update", ref: doc(db, PARTICIPANTS_COL, x.id), data: { assignedNumber: null, revealed: false, revealedAt: null } });
+              });
+            }
+            await commitBatches(ops);
+            toast("تم حذف المشارك");
+          } catch (e) {
+            toast("تعذّر الحذف");
+          }
+        });
+      });
+    }
+
+    let settingsFormDirty = false;
+    function syncSettingsForm(force = false) {
+      if (settingsFormDirty && !force) return;
+      $("set-title").value = settings.title || "";
+      $("set-subtitle").value = settings.subtitle || "";
+      $("set-instructions").value = settings.instructions || "";
+      $("set-require-code").checked = !!settings.requireCode;
+      $("set-show-progress").checked = settings.showProgress !== false;
+      $("set-show-own").checked = !!settings.showOwnNumber;
+    }
+
+    // Admin Modal & Auth
+    function openAdminModal() {
+      $("admin-pw-input").value = "";
+      $("admin-pw-confirm").value = "";
+      $("admin-modal-error").classList.add("hidden");
+
+      if (!settings.adminPasswordHash) {
+        $("admin-modal-title").textContent = "تعيين كلمة مرور المنظّم";
+        $("admin-modal-desc").textContent = "دي أول مرة تدخلي فيها لوحة الأدمن. اختاري كلمة مرور عشان تحمي التحكم في القرعة والجدول السري.";
+        $("admin-pw-confirm-wrap").classList.remove("hidden");
+        $("admin-pw-confirm").required = true;
+        $("admin-modal-submit").textContent = "حفظ ودخول";
+      } else {
+        $("admin-modal-title").textContent = "دخول لوحة المنظّم";
+        $("admin-modal-desc").textContent = "ادخلي كلمة المرور لفتح إعدادات القرعة والأسماء.";
+        $("admin-pw-confirm-wrap").classList.add("hidden");
+        $("admin-pw-confirm").required = false;
+        $("admin-modal-submit").textContent = "دخول";
+      }
+      $("admin-modal").classList.remove("hidden");
+      setTimeout(() => $("admin-pw-input").focus(), 50);
+    }
+
+    function switchView(view) {
+      currentView = view;
+      if (view === "admin") {
+        $("participant-view").classList.add("hidden");
+        $("admin-view").classList.remove("hidden");
+        $("btn-switch-label").textContent = "صفحة المشاركين";
+        syncSettingsForm(true);
+        renderAdminAll();
+      } else {
+        $("admin-view").classList.add("hidden");
+        $("participant-view").classList.remove("hidden");
+        $("btn-switch-label").textContent = "لوحة المنظّم";
+        renderEventMeta();
+        renderParticipantSelect();
+      }
+    }
+
+    // Copy helper
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(successMsg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        toast(successMsg);
+      }
+    }
+
+    // Wire Event Listeners
+    function bindEvents() {
+      $("btn-switch-view").addEventListener("click", () => {
+        if (currentView === "admin") {
+          switchView("participant");
+        } else if (isAdminUnlocked && settings.adminPasswordHash) {
+          switchView("admin");
+        } else {
+          openAdminModal();
+        }
+      });
+
+      $("btn-admin-back").addEventListener("click", () => switchView("participant"));
+
+      $("btn-admin-logout").addEventListener("click", () => {
+        isAdminUnlocked = false;
+        sessionStorage.removeItem("sg_admin_ok");
+        switchView("participant");
+        toast("تم تسجيل الخروج من لوحة المنظّم");
+      });
+
+      $("admin-modal-close").addEventListener("click", () => $("admin-modal").classList.add("hidden"));
+      $("edit-modal-close").addEventListener("click", () => $("edit-modal").classList.add("hidden"));
+
+      $("admin-auth-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pw = $("admin-pw-input").value;
+        const errEl = $("admin-modal-error");
+        errEl.classList.add("hidden");
+
+        if (!settings.adminPasswordHash) {
+          const confirmPw = $("admin-pw-confirm").value;
+          if (pw.length < 4) {
+            errEl.textContent = "اختاري كلمة مرور من 4 أحرف أو أرقام على الأقل.";
+            errEl.classList.remove("hidden");
+            return;
+          }
+          if (pw !== confirmPw) {
+            errEl.textContent = "كلمتا المرور غير متطابقتين.";
+            errEl.classList.remove("hidden");
+            return;
+          }
+          try {
+            const hash = await sha256Hex(pw);
+            await setDoc(doc(db, SETTINGS_COL, SETTINGS_DOC), {
+              ...DEFAULT_SETTINGS,
+              adminPasswordHash: hash,
+              updatedAt: new Date().toISOString()
+            }, { merge: true });
+            isAdminUnlocked = true;
+            sessionStorage.setItem("sg_admin_ok", "1");
+            $("admin-modal").classList.add("hidden");
+            switchView("admin");
+            toast("تم تعيين كلمة المرور بنجاح!");
+          } catch (err) {
+            errEl.textContent = "تعذّر حفظ كلمة المرور. تأكدي من Rules في Firestore.";
+            errEl.classList.remove("hidden");
+          }
+        } else {
+          const hash = await sha256Hex(pw);
+          if (hash === settings.adminPasswordHash) {
+            isAdminUnlocked = true;
+            sessionStorage.setItem("sg_admin_ok", "1");
+            $("admin-modal").classList.add("hidden");
+            switchView("admin");
+          } else {
+            errEl.textContent = "كلمة المرور غير صحيحة.";
+            errEl.classList.remove("hidden");
+          }
+        }
+      });
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+          $("tab-draw").classList.toggle("hidden", activeTab !== "draw");
+          $("tab-participants").classList.toggle("hidden", activeTab !== "participants");
+          $("tab-settings").classList.toggle("hidden", activeTab !== "settings");
+          if (activeTab === "settings") syncSettingsForm(true);
+        });
+      });
+
+      // Participant View events
+      $("participant-search").addEventListener("input", renderParticipantSelect);
+      $("participant-select").addEventListener("change", () => {
+        currentParticipantId = $("participant-select").value;
+        hideParticipantInlineAlert();
+        $("participant-code").value = "";
+      });
+      $("btn-reveal").addEventListener("click", onRevealClick);
+      $("btn-back-select").addEventListener("click", () => {
+        $("reveal-result").classList.add("hidden");
+        $("participant-form-area").classList.remove("hidden");
+        $("gift-box").classList.remove("opened");
+        $("participant-code").value = "";
+        hideParticipantInlineAlert();
+      });
+
+      // Tracking search
+      $("track-search").addEventListener("input", renderTrackingTable);
+
+      // Run Draw
+      $("btn-run-draw").addEventListener("click", async () => {
+        if (participants.length < 2) {
+          toast("لازم يكون في مشاركين اتنين على الأقل!");
+          return;
+        }
+        const numSet = new Set(participants.map(p => p.ownNumber));
+        if (numSet.size !== participants.length) {
+          alert("يوجد أرقام شخصية مكررة! اضغطي (ترقيم تلقائي) من تبويب المشاركون الأول.");
+          return;
+        }
+        const anyRevealed = participants.some(p => p.revealed);
+        const msg = anyRevealed
+          ? "تحذير: في ناس فتحت أرقامها بالفعل! إعادة التوزيع هتمسح الكشوفات القديمة وتعمل قرعة جديدة تمامًا. متأكدة؟"
+          : `جاهزة لإجراء القرعة العشوائية لـ ${participants.length} مشاركين؟`;
+        if (!confirm(msg)) return;
+
+        try {
+          const ownNums = participants.map(p => p.ownNumber);
+          const assigned = computeDerangement(ownNums);
+          const ops = participants.map((p, idx) => ({
+            type: "update",
+            ref: doc(db, PARTICIPANTS_COL, p.id),
+            data: {
+              assignedNumber: assigned[idx],
+              revealed: false,
+              revealedAt: null
+            }
+          }));
+          ops.push({
+            type: "set",
+            ref: doc(db, SETTINGS_COL, SETTINGS_DOC),
+            data: { drawActive: true, drawDate: new Date().toISOString() },
+            opts: { merge: true }
+          });
+          await commitBatches(ops);
+          launchConfetti();
+          toast("تم إجراء القرعة وحفظها بنجاح!");
+        } catch (err) {
+          console.error(err);
+          toast("حصل خطأ أثناء حفظ القرعة");
+        }
+      });
+
+      // Toggle Secret Table
+      $("btn-toggle-secret").addEventListener("click", () => {
+        showSecretCols = !showSecretCols;
+        renderAdminAll();
+      });
+
+      // Copy WhatsApp message
+      $("btn-copy-wa").addEventListener("click", () => {
+        const url = window.location.href.split("#")[0];
+        const title = settings.title || "صندوق المفاجآت";
+        const note = settings.instructions ? `\n📌 ${settings.instructions}` : "";
+        const codeNote = settings.requireCode ? "\n🔑 الكود السري بتاعك هبعتهولك في رسالة لوحدها." : "";
+        const msg = `يا جماعة جه وقت "${title}"! 🎁✨${note}\n\nادخلوا اللينك ده، اختاروا اسمكم واكشفوا الرقم العشوائي اللي هتشتروه بيه الهدية (محدش هيطلعله رقمه طبعًا 😉):${codeNote}\n\n${url}\n\nوخلوه سر لحد يوم التبادل! 🎉`;
+        copyText(msg, "تم نسخ رسالة الواتساب! الصقيها في الجروب");
+      });
+
+      // Copy Secret Codes List
+      $("btn-copy-codes").addEventListener("click", () => {
+        if (participants.length === 0) { toast("مفيش مشاركين لسه"); return; }
+        const sorted = [...participants].sort((a, b) => (a.ownNumber || 0) - (b.ownNumber || 0));
+        const lines = sorted.map(p => `${p.name} (رقم ${p.ownNumber}) — الكود: ${p.secretCode || "غير محدد"}`);
+        copyText(lines.join("\n"), "تم نسخ قائمة الأكواد السرية");
+      });
+
+      // Export CSV (UTF-8 BOM for Arabic Excel)
+      $("btn-export-csv").addEventListener("click", () => {
+        if (participants.length === 0) { toast("لا توجد بيانات للتصدير"); return; }
+        const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const rows = [["الاسم", "رقمه الشخصي", "الرقم المسحوب", "الكود السري", "تم الكشف", "وقت الكشف"]];
+        const sorted = [...participants].sort((a, b) => (a.ownNumber || 0) - (b.ownNumber || 0));
+        for (const p of sorted) {
+          rows.push([
+            p.name,
+            p.ownNumber,
+            p.assignedNumber ?? "",
+            p.secretCode || "",
+            p.revealed ? "نعم" : "لا",
+            p.revealedAt ? new Date(p.revealedAt).toLocaleString("ar-EG") : ""
+          ]);
+        }
+        const csv = "\uFEFF" + rows.map(r => r.map(q).join(",")).join("\r\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `gift-draw-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast("تم تحميل ملف CSV");
+      });
+
+      // Add Single Participant
+      $("add-participant-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = $("new-name").value.replace(/\s+/g, " ").trim();
+        if (!name) return;
+        if (participants.some(p => normalizeName(p.name) === normalizeName(name))) {
+          toast("الاسم ده مضاف بالفعل!");
+          return;
+        }
+        const existingNums = new Set(participants.map(p => Number(p.ownNumber)));
+        let num = parseInt($("new-num").value, 10);
+        if (isNaN(num) || num < 1) {
+          num = nextAvailableNumber(existingNums);
+        } else if (existingNums.has(num)) {
+          toast(`الرقم ${num} مستخدم بالفعل لشخص تاني!`);
+          return;
+        }
+        const existingCodes = new Set(participants.map(p => String(p.secretCode || "")));
+        const code = $("new-code").value.trim() || generateUniqueCode(existingCodes);
+
+        try {
+          const newRef = doc(collection(db, PARTICIPANTS_COL));
+          const ops = [{
+            type: "set",
+            ref: newRef,
+            data: {
+              name,
+              ownNumber: num,
+              secretCode: code,
+              assignedNumber: null,
+              revealed: false,
+              revealedAt: null,
+              createdAt: new Date().toISOString()
+            }
+          }];
+          if (settings.drawActive) {
+            ops.push({ type: "set", ref: doc(db, SETTINGS_COL, SETTINGS_DOC), data: { drawActive: false }, opts: { merge: true } });
+            participants.forEach(x => {
+              ops.push({ type: "update", ref: doc(db, PARTICIPANTS_COL, x.id), data: { assignedNumber: null, revealed: false, revealedAt: null } });
+            });
+          }
+          await commitBatches(ops);
+          $("new-name").value = "";
+          $("new-num").value = "";
+          $("new-code").value = "";
+          toast(`تمت إضافة "${name}"`);
+        } catch (err) {
+          console.error(err);
+          toast("تعذّرت الإضافة");
+        }
+      });
+
+      // Bulk Import
+      $("btn-toggle-bulk").addEventListener("click", () => $("bulk-import-box").classList.toggle("hidden"));
+      $("btn-cancel-import").addEventListener("click", () => $("bulk-import-box").classList.add("hidden"));
+      $("btn-do-import").addEventListener("click", async () => {
+        const raw = $("bulk-textarea").value;
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length === 0) { toast("الصقي الأسماء الأول"); return; }
+
+        const existingNames = new Set(participants.map(p => normalizeName(p.name)));
+        const existingNums = new Set(participants.map(p => Number(p.ownNumber)));
+        const existingCodes = new Set(participants.map(p => String(p.secretCode || "")));
+        const ops = [];
+        let skipped = 0;
+
+        lines.forEach((line, idx) => {
+          const parts = line.includes("\t")
+            ? line.split("\t")
+            : (line.includes(",") ? line.split(",") : (line.includes(";") ? line.split(";") : [line]));
+          const name = (parts[0] || "").replace(/\s+/g, " ").trim();
+          if (!name) return;
+          if (idx === 0 && (name === "الاسم" || name.toLowerCase() === "name")) return;
+          const norm = normalizeName(name);
+          if (existingNames.has(norm)) { skipped++; return; }
+          existingNames.add(norm);
+
+          let num = parseInt((parts[1] || "").trim(), 10);
+          if (isNaN(num) || num < 1 || existingNums.has(num)) {
+            num = nextAvailableNumber(existingNums);
+          } else {
+            existingNums.add(num);
+          }
+          const rawCode = (parts[2] || "").trim();
+          const code = rawCode || generateUniqueCode(existingCodes);
+          existingCodes.add(code);
+
+          ops.push({
+            type: "set",
+            ref: doc(collection(db, PARTICIPANTS_COL)),
+            data: {
+              name, ownNumber: num, secretCode: code,
+              assignedNumber: null, revealed: false, revealedAt: null,
+              createdAt: new Date().toISOString()
+            }
+          });
+        });
+
+        if (ops.length === 0) {
+          toast("لا توجد أسماء جديدة للإضافة");
+          return;
+        }
+        if (settings.drawActive) {
+          ops.push({ type: "set", ref: doc(db, SETTINGS_COL, SETTINGS_DOC), data: { drawActive: false }, opts: { merge: true } });
+        }
+        try {
+          await commitBatches(ops);
+          $("bulk-textarea").value = "";
+          $("bulk-import-box").classList.add("hidden");
+          const addedCount = ops.filter(o => o.ref.parent.id === PARTICIPANTS_COL).length;
+          toast(`تم استيراد ${addedCount} مشارك بنجاح` + (skipped ? ` (تخطي ${skipped} مكرر)` : ""));
+        } catch (err) {
+          console.error(err);
+          toast("حصل خطأ أثناء الاستيراد");
+        }
+      });
+
+      // Auto Number 1..N
+      $("btn-auto-number").addEventListener("click", async () => {
+        if (participants.length === 0) return;
+        const warn = settings.drawActive ? "\nسيتم إلغاء التوزيعة الحالية لتعيدي القرعة." : "";
+        if (!confirm(`إعادة ترقيم جميع المشاركين تلقائيًا من 1 إلى ${participants.length}؟${warn}`)) return;
+        const sorted = [...participants].sort((a, b) => a.name.localeCompare(b.name, "ar"));
+        const ops = sorted.map((p, i) => ({
+          type: "update",
+          ref: doc(db, PARTICIPANTS_COL, p.id),
+          data: { ownNumber: i + 1, ...(settings.drawActive ? { assignedNumber: null, revealed: false, revealedAt: null } : {}) }
+        }));
+        if (settings.drawActive) {
+          ops.push({ type: "set", ref: doc(db, SETTINGS_COL, SETTINGS_DOC), data: { drawActive: false }, opts: { merge: true } });
+        }
+        await commitBatches(ops);
+        toast("تم الترقيم التلقائي بنجاح");
+      });
+
+      // Generate Secret Codes for all
+      $("btn-gen-codes").addEventListener("click", async () => {
+        if (participants.length === 0) return;
+        if (!confirm("توليد أكواد سرية جديدة عشوائية لكل المشاركين؟")) return;
+        const used = new Set();
+        const ops = participants.map(p => ({
+          type: "update",
+          ref: doc(db, PARTICIPANTS_COL, p.id),
+          data: { secretCode: generateUniqueCode(used) }
+        }));
+        await commitBatches(ops);
+        toast("تم توليد الأكواد السرية للكل!");
+      });
+
+      // Clear All Participants
+      $("btn-clear-all").addEventListener("click", async () => {
+        if (participants.length === 0) return;
+        if (!confirm("مسح كل المشاركين وإعادة القرعة من الصفر؟ لا يمكن التراجع!")) return;
+        const ops = participants.map(p => ({ type: "delete", ref: doc(db, PARTICIPANTS_COL, p.id) }));
+        ops.push({ type: "set", ref: doc(db, SETTINGS_COL, SETTINGS_DOC), data: { drawActive: false, drawDate: null }, opts: { merge: true } });
+        await commitBatches(ops);
+        toast("تم مسح جميع المشاركين");
+      });
+
+      // Edit Participant Save
+      $("edit-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = $("edit-id").value;
+        const p = participants.find(x => x.id === id);
+        if (!p) return;
+        const name = $("edit-name").value.replace(/\s+/g, " ").trim();
+        const num = parseInt($("edit-num").value, 10);
+        const code = $("edit-code").value.trim();
+        if (!name || isNaN(num) || num < 1) return;
+
+        if (participants.some(x => x.id !== id && normalizeName(x.name) === normalizeName(name))) {
+          toast("الاسم مستخدم لمشارك آخر");
+          return;
+        }
+        if (participants.some(x => x.id !== id && Number(x.ownNumber) === num)) {
+          toast(`الرقم ${num} مستخدم لمشارك آخر`);
+          return;
+        }
+
+        const numChanged = num !== p.ownNumber;
+        if (numChanged && settings.drawActive) {
+          if (!confirm("تغيير الرقم الشخصي بعد إجراء القرعة سيلغي التوزيعة الحالية وتحتاجي تعيدي إجراء القرعة. متابعة؟")) return;
+        }
+        try {
+          const ops = [{
+            type: "update",
+            ref: doc(db, PARTICIPANTS_COL, id),
+            data: {
+              name, ownNumber: num, secretCode: code,
+              ...(numChanged && settings.drawActive ? { assignedNumber: null, revealed: false, revealedAt: null } : {})
+            }
+          }];
+          if (numChanged && settings.drawActive) {
+            ops.push({ type: "set", ref: doc(db, SETTINGS_COL, SETTINGS_DOC), data: { drawActive: false }, opts: { merge: true } });
+            participants.filter(x => x.id !== id).forEach(x => {
+              ops.push({ type: "update", ref: doc(db, PARTICIPANTS_COL, x.id), data: { assignedNumber: null, revealed: false, revealedAt: null } });
+            });
+          }
+          await commitBatches(ops);
+          $("edit-modal").classList.add("hidden");
+          toast(numChanged && settings.drawActive ? "تم التعديل — أعيدي إجراء القرعة الآن" : "تم حفظ التعديل");
+        } catch (err) {
+          toast("تعذّر حفظ التعديل");
+        }
+      });
+
+      // Settings form dirty tracking & save
+      ["set-title","set-subtitle","set-instructions","set-require-code","set-show-progress","set-show-own"].forEach(id => {
+        $(id).addEventListener("input", () => { settingsFormDirty = true; });
+        $(id).addEventListener("change", () => { settingsFormDirty = true; });
+      });
+
+      $("settings-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await setDoc(doc(db, SETTINGS_COL, SETTINGS_DOC), {
+            title: $("set-title").value.trim() || DEFAULT_SETTINGS.title,
+            subtitle: $("set-subtitle").value.trim() || DEFAULT_SETTINGS.subtitle,
+            instructions: $("set-instructions").value.trim(),
+            requireCode: $("set-require-code").checked,
+            showProgress: $("set-show-progress").checked,
+            showOwnNumber: $("set-show-own").checked,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+          settingsFormDirty = false;
+          toast("تم حفظ الإعدادات وتطبيقها فورًا!");
+        } catch (err) {
+          toast("تعذّر حفظ الإعدادات");
+        }
+      });
+
+      // Change Admin Password
+      $("change-pw-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const p1 = $("pw-new").value;
+        const p2 = $("pw-new-confirm").value;
+        if (p1.length < 4) { toast("اختاري 4 أحرف أو أرقام على الأقل"); return; }
+        if (p1 !== p2) { toast("كلمتا المرور غير متطابقتين"); return; }
+        try {
+          const hash = await sha256Hex(p1);
+          await setDoc(doc(db, SETTINGS_COL, SETTINGS_DOC), { adminPasswordHash: hash }, { merge: true });
+          $("pw-new").value = "";
+          $("pw-new-confirm").value = "";
+          toast("تم تحديث كلمة مرور الأدمن");
+        } catch (err) {
+          toast("تعذّر تحديث كلمة المرور");
+        }
+      });
+
+      // JSON Backup
+      $("btn-backup-json").addEventListener("click", () => {
+        const data = { exportedAt: new Date().toISOString(), settings: { ...settings, adminPasswordHash: undefined }, participants };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `gift-draw-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast("تم تحميل النسخة الاحتياطية");
+      });
+    }
+
+    // Boot App
+    async function init() {
+      bindEvents();
+
+      if (window.location.protocol === "file:") {
+        showConnectionError({ code: "file-protocol" });
+        return;
+      }
+
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        await signInAnonymously(auth);
+
+        // Listen to settings + participants in real time
+        let initialSettled = false;
+        const settleUI = () => {
+          if (initialSettled) return;
+          initialSettled = true;
+          $("loading-view").classList.add("hidden");
+          switchView(isAdminUnlocked && settings.adminPasswordHash ? "admin" : "participant");
+        };
+
+        let settingsReady = false;
+        let partsReady = false;
+
+        unsubSettings = onSnapshot(
+          doc(db, SETTINGS_COL, SETTINGS_DOC),
+          (snap) => {
+            settings = snap.exists() ? { ...DEFAULT_SETTINGS, ...snap.data() } : { ...DEFAULT_SETTINGS };
+            settingsLoaded = true;
+            settingsReady = true;
+            if (!settings.adminPasswordHash && isAdminUnlocked) {
+              isAdminUnlocked = false;
+              sessionStorage.removeItem("sg_admin_ok");
+            }
+            renderEventMeta();
+            if (isAdminUnlocked) renderAdminAll();
+            if (settingsReady && partsReady) settleUI();
+          },
+          (err) => showConnectionError(err)
+        );
+
+        unsubParticipants = onSnapshot(
+          collection(db, PARTICIPANTS_COL),
+          (snap) => {
+            participants = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            partsReady = true;
+            renderEventMeta();
+            renderParticipantSelect();
+            if (isAdminUnlocked) renderAdminAll();
+            if (settingsReady && partsReady) settleUI();
+          },
+          (err) => showConnectionError(err)
+        );
+      } catch (err) {
+        console.error("Firebase init failed:", err);
+        showConnectionError(err);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
